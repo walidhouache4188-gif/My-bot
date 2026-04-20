@@ -4,7 +4,7 @@ from yt_dlp import YoutubeDL
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
 
-TOKEN = "8698449423:AAEOSLFGf9UIq9JOCs_zxWIfkiliHLtrTOM"
+TOKEN = os.environ.get("8698449423:AAEOSLFGf9UIq9JOCs_zxWIfkiliHLtrTOM")
 
 logging.basicConfig(level=logging.INFO)
 
@@ -26,13 +26,12 @@ USER_MODE = {}
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "أرسل رابط فيديو 📥\n"
-        "أو اكتب /audio لتحميل صوت فقط 🎧"
+        "أرسل رابط فيديو 📥\nأو اكتب /audio لتحميل صوت فقط 🎧"
     )
 
 async def audio_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     USER_MODE[update.effective_user.id] = "audio"
-    await update.message.reply_text("أرسل الرابط الآن لتحميله كصوت 🎧")
+    await update.message.reply_text("أرسل الرابط الآن 🎧")
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     url = update.message.text
@@ -48,10 +47,11 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             info = ydl.extract_info(url, download=True)
             file_path = ydl.prepare_filename(info)
 
-        if mode == "audio":
-            await update.message.reply_audio(audio=open(file_path, 'rb'))
-        else:
-            await update.message.reply_video(video=open(file_path, 'rb'))
+        with open(file_path, 'rb') as f:
+            if mode == "audio":
+                await update.message.reply_audio(audio=f)
+            else:
+                await update.message.reply_video(video=f)
 
         os.remove(file_path)
         USER_MODE[user_id] = "video"
